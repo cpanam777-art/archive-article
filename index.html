@@ -294,7 +294,7 @@
       <div class="controls">
         <div class="field search-field">
           <label for="searchInput">키워드 검색 (공백으로 여러 단어 동시 검색)</label>
-          <input id="searchInput" type="text" placeholder="예: PF 브릿지론 또는 데이터센터 전력" />
+          <input id="searchInput" type="text" placeholder="예: PF, 오피스, 데이터센터 등" />
         </div>
         <div class="field">
           <label for="startDate">시작일</label>
@@ -336,12 +336,11 @@
       <button type="button" class="btn" id="nextBtn">다음</button>
     </div>
 
-    <p class="note">다운로드되는 CSV 파일은 UTF-8(BOM) 형식으로 저장되어 Microsoft Excel에서 한글 깨짐 없이 바로 열립니다.</p>
+    <p class="note">한국신용평가 남운우 수석애널리스트(woonwoo.nam@kisrating.com)</p>
   </main>
 
-  <script src="news_data.js"></script>
-  <script>
-    (function () {
+<script>
+    function initArchive() {
       const PAGE_SIZE = 50;
       const allData = Array.isArray(window.NEWS_DATA) ? window.NEWS_DATA : [];
       const fixedOrder = ["PF", "데이터센터", "오피스"];
@@ -385,7 +384,7 @@
           btn.type = "button";
           btn.className = "tab-btn" + (state.category === cat ? " active" : "");
           const count = cat === "전체" ? allData.length : allData.filter(x => x.category === cat).length;
-          btn.textContent = cat + " (" + count + ")";
+          btn.textContent = cat + " (" + count.toLocaleString("ko-KR") + ")";
           btn.addEventListener("click", () => {
             state.category = cat;
             state.page = 1;
@@ -570,8 +569,34 @@
     });
       elDownload.addEventListener("click", downloadCsv);
 
-      renderTabs();
+     renderTabs();
       applyFilters();
+    }
+
+    (function loadNewsData() {
+      const elCount = document.getElementById("resultCount");
+      if (elCount) elCount.textContent = "기사 목록 불러오는 중...";
+
+      const s = document.createElement("script");
+      // 로컬(file://) 더블클릭에서는 쿼리 없이, 웹(http/https)에서만 캐시 방지 쿼리 부착
+      const isWeb = location.protocol === "http:" || location.protocol === "https:";
+      s.src = isWeb ? "news_data.js?v=" + Date.now() : "news_data.js";
+      s.onload = initArchive;
+      s.onerror = function () {
+        if (elCount) elCount.textContent = "데이터를 불러오지 못했습니다.";
+        const elBody = document.getElementById("tableBody");
+        if (elBody) {
+          elBody.textContent = "";
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 4;
+          td.className = "empty";
+          td.textContent = "news_data.js 파일을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.";
+          tr.appendChild(td);
+          elBody.appendChild(tr);
+        }
+      };
+      document.body.appendChild(s);
     })();
   </script>
 </body>
