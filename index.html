@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>부동산 뉴스 아카이브</title>
+  <style>
+    :root {
+      --navy: #002060;
+      --navy-hover: #001644;
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --border: #d9e0ea;
+      --text: #1b2430;
+      --muted: #5c6878;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 20px 24px;
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .meta {
+      font-size: 13px;
+      color: #dce4f5;
+    }
+    main {
+      max-width: 1200px;
+      margin: 20px auto 40px;
+      padding: 0 16px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+      font-weight: 700;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 10px;
+      align-items: end;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .btn {
+      padding: 9px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+      font-weight: 700;
+    }
+    .btn-primary:hover {
+      background: var(--navy-hover);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #edf0f5;
+      text-align: left;
+      font-size: 14px;
+      vertical-align: top;
+    }
+    th {
+      background: #f0f3f8;
+      color: #2c3849;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    th.sortable {
+      cursor: pointer;
+      user-select: none;
+    }
+    td.col-cat { width: 100px; white-space: nowrap; }
+    td.col-date { width: 115px; white-space: nowrap; color: var(--muted); }
+    td.col-link { width: 90px; white-space: nowrap; text-align: center; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #e9eef7;
+      color: var(--navy);
+    }
+    a.article-link {
+      color: var(--navy);
+      text-decoration: underline;
+      font-weight: 600;
+    }
+    .empty {
+      padding: 32px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    .pagination button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+    @media (max-width: 768px) {
+      .controls {
+        grid-template-columns: 1fr 1fr;
+      }
+      .controls .search-field,
+      .controls .btn-group {
+        grid-column: 1 / -1;
+      }
+      .field {
+        min-width: 0;
+      }
+      .field input {
+        font-size: 16px;
+        min-height: 42px;
+        padding: 8px;
+      }
+      .btn-group .btn {
+        flex: 1;
+        min-height: 42px;
+        padding: 9px 10px;
+        font-size: 13px;
+        white-space: normal;
+      }
+      .btn-group .btn-primary {
+        flex: 2;
+      }
+      .tab-btn {
+        padding: 8px 12px;
+        min-height: 38px;
+      }
+      /* 모바일에서는 가로 스크롤 대신 카드형 리스트로 전환 */
+      .table-wrap {
+        border: none;
+        background: transparent;
+      }
+      table, thead, tbody, tr, td {
+        display: block;
+        width: 100%;
+      }
+      table {
+        min-width: 0;
+      }
+      thead {
+        display: none;
+      }
+      tbody tr {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 10px;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas:
+          "cat date link"
+          "title title title";
+        gap: 6px 10px;
+        align-items: center;
+      }
+      td {
+        border-bottom: none;
+        padding: 0;
+      }
+      td.col-cat { grid-area: cat; width: auto; }
+      td.col-date { grid-area: date; width: auto; font-size: 12px; }
+      td.col-link { grid-area: link; width: auto; text-align: right; }
+      tbody tr td:nth-child(3) {
+        grid-area: title;
+        font-size: 15px;
+        font-weight: 500;
+        line-height: 1.45;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      tbody tr td.empty {
+        grid-area: title;
+        text-align: center;
+        padding: 20px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>부동산 뉴스 아카이브</h1>
+      <div class="meta" id="lastUpdated"></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="tabs" id="categoryTabs"></div>
+      <div class="controls">
+        <div class="field search-field">
+          <label for="searchInput">키워드 검색 (공백으로 여러 단어 동시 검색)</label>
+          <input id="searchInput" type="text" placeholder="예: PF 브릿지론 또는 데이터센터 전력" />
+        </div>
+        <div class="field">
+          <label for="startDate">시작일</label>
+          <input id="startDate" type="date" />
+        </div>
+        <div class="field">
+          <label for="endDate">종료일</label>
+          <input id="endDate" type="date" />
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn" id="resetBtn">초기화</button>
+          <button type="button" class="btn btn-primary" id="downloadBtn">검색 결과 다운로드 (CSV)</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div id="resultCount">총 0건</div>
+      <div>날짜 헤더를 클릭해 최신순/오래된순 정렬 가능</div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>분류</th>
+            <th class="sortable" id="sortDateHeader">날짜 ▼</th>
+            <th>기사 제목</th>
+            <th style="text-align:center;">원문</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      <button type="button" class="btn" id="prevBtn">이전</button>
+      <span id="pageInfo">1 / 1</span>
+      <button type="button" class="btn" id="nextBtn">다음</button>
+    </div>
+
+    <p class="note">다운로드되는 CSV 파일은 UTF-8(BOM) 형식으로 저장되어 Microsoft Excel에서 한글 깨짐 없이 바로 열립니다.</p>
+  </main>
+
+  <script src="news_data.js"></script>
+  <script>
+    (function () {
+      const PAGE_SIZE = 50;
+      const allData = Array.isArray(window.NEWS_DATA) ? window.NEWS_DATA : [];
+      const fixedOrder = ["PF", "데이터센터", "오피스"];
+      const extraCats = Array.from(new Set(allData.map(x => x.category))).filter(c => c && !fixedOrder.includes(c));
+      const categories = ["전체", ...fixedOrder.filter(c => allData.some(x => x.category === c)), ...extraCats];
+
+      const state = {
+        category: "전체",
+        query: "",
+        startDate: "",
+        endDate: "",
+        sortDir: "desc",
+        page: 1,
+        filtered: []
+      };
+
+      const elUpdated = document.getElementById("lastUpdated");
+      const elTabs = document.getElementById("categoryTabs");
+      const elSearch = document.getElementById("searchInput");
+      const elStart = document.getElementById("startDate");
+      const elEnd = document.getElementById("endDate");
+      const elReset = document.getElementById("resetBtn");
+      const elDownload = document.getElementById("downloadBtn");
+      const elSortDate = document.getElementById("sortDateHeader");
+      const elCount = document.getElementById("resultCount");
+      const elBody = document.getElementById("tableBody");
+      const elPrev = document.getElementById("prevBtn");
+      const elNext = document.getElementById("nextBtn");
+      const elPageInfo = document.getElementById("pageInfo");
+
+      elUpdated.textContent = window.LAST_UPDATED ? "최종 업데이트: " + window.LAST_UPDATED : "";
+
+      function isSafeHttpUrl(url) {
+        return typeof url === "string" && /^https?:\/\//i.test(url.trim());
+      }
+
+      function renderTabs() {
+        elTabs.textContent = "";
+        categories.forEach(cat => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab-btn" + (state.category === cat ? " active" : "");
+          const count = cat === "전체" ? allData.length : allData.filter(x => x.category === cat).length;
+          btn.textContent = cat + " (" + count + ")";
+          btn.addEventListener("click", () => {
+            state.category = cat;
+            state.page = 1;
+            renderTabs();
+            applyFilters();
+          });
+          elTabs.appendChild(btn);
+        });
+      }
+
+      function applyFilters() {
+        const tokens = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+
+        const out = allData.filter(item => {
+          if (state.category !== "전체" && item.category !== state.category) return false;
+          if (state.startDate) {
+            if (!dateRegex.test(item.date || "") || item.date < state.startDate) return false;
+          }
+          if (state.endDate) {
+            if (!dateRegex.test(item.date || "") || item.date > state.endDate) return false;
+          }
+          if (tokens.length > 0) {
+            const haystack = ((item.title || "") + " " + (item.category || "") + " " + (item.date || "")).toLowerCase();
+            if (!tokens.every(t => haystack.includes(t))) return false;
+          }
+          return true;
+        });
+
+        out.sort((a, b) => {
+          const cmp = String(a.date || "").localeCompare(String(b.date || ""));
+          return state.sortDir === "desc" ? -cmp : cmp;
+        });
+
+        state.filtered = out;
+        renderTable();
+      }
+
+      function renderTable() {
+        const total = state.filtered.length;
+        const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        if (state.page > totalPages) state.page = totalPages;
+
+        const startIdx = (state.page - 1) * PAGE_SIZE;
+        const slice = state.filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+        elCount.textContent = "검색 결과: 총 " + total.toLocaleString("ko-KR") + "건";
+        elSortDate.textContent = state.sortDir === "desc" ? "날짜 ▼" : "날짜 ▲";
+        elPageInfo.textContent = state.page + " / " + totalPages;
+        elPrev.disabled = state.page <= 1;
+        elNext.disabled = state.page >= totalPages;
+
+        elBody.textContent = "";
+        if (slice.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 4;
+          td.className = "empty";
+          td.textContent = "조건에 맞는 기사가 없습니다.";
+          tr.appendChild(td);
+          elBody.appendChild(tr);
+          return;
+        }
+
+        slice.forEach(item => {
+          const tr = document.createElement("tr");
+
+          const tdCat = document.createElement("td");
+          tdCat.className = "col-cat";
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          badge.textContent = item.category || "";
+          tdCat.appendChild(badge);
+          tr.appendChild(tdCat);
+
+          const tdDate = document.createElement("td");
+          tdDate.className = "col-date";
+          tdDate.textContent = item.date || "";
+          tr.appendChild(tdDate);
+
+          const tdTitle = document.createElement("td");
+          tdTitle.textContent = item.title || "";
+          tr.appendChild(tdTitle);
+
+          const tdLink = document.createElement("td");
+          tdLink.className = "col-link";
+          if (isSafeHttpUrl(item.url)) {
+            const a = document.createElement("a");
+            a.className = "article-link";
+            a.href = item.url.trim();
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = "기사보기";
+            tdLink.appendChild(a);
+          } else {
+            tdLink.textContent = "-";
+          }
+          tr.appendChild(tdLink);
+
+          elBody.appendChild(tr);
+        });
+      }
+
+      function csvCell(val) {
+        let s = String(val ?? "");
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+
+      function downloadCsv() {
+        const rows = [["분류", "날짜", "기사제목", "URL"]];
+        state.filtered.forEach(item => {
+          rows.push([item.category, item.date, item.title, item.url]);
+        });
+        const csvText = "\uFEFF" + rows.map(r => r.map(csvCell).join(",")).join("\r\n");
+        const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+
+        const now = new Date();
+        const ymd = now.getFullYear() + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0");
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "news_archive_" + ymd + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      elSearch.addEventListener("input", () => {
+        state.query = elSearch.value;
+        state.page = 1;
+        applyFilters();
+      });
+      elStart.addEventListener("change", () => {
+        state.startDate = elStart.value;
+        state.page = 1;
+        applyFilters();
+      });
+      elEnd.addEventListener("change", () => {
+        state.endDate = elEnd.value;
+        state.page = 1;
+        applyFilters();
+      });
+      elReset.addEventListener("click", () => {
+        state.category = "전체";
+        state.query = "";
+        state.startDate = "";
+        state.endDate = "";
+        state.page = 1;
+        elSearch.value = "";
+        elStart.value = "";
+        elEnd.value = "";
+        renderTabs();
+        applyFilters();
+      });
+      elSortDate.addEventListener("click", () => {
+        state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
+        applyFilters();
+      });
+      function scrollToListTop() {
+      const toolbar = document.querySelector(".toolbar");
+      if (toolbar) {
+        const topY = toolbar.getBoundingClientRect().top + window.scrollY - 12;
+        window.scrollTo({ top: Math.max(0, topY), behavior: "auto" });
+      } else {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+    }
+
+    elPrev.addEventListener("click", () => {
+      if (state.page > 1) {
+        state.page -= 1;
+        renderTable();
+        scrollToListTop();
+      }
+    });
+    elNext.addEventListener("click", () => {
+      state.page += 1;
+      renderTable();
+      scrollToListTop();
+    });
+      elDownload.addEventListener("click", downloadCsv);
+
+      renderTabs();
+      applyFilters();
+    })();
+  </script>
+</body>
+</html>
