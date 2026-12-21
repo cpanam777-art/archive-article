@@ -33,7 +33,7 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: flex-end;     /* ← baseline을 flex-end로 변경 (첫째 줄 맞춤을 원하면 baseline 유지) */
       gap: 8px;
     }
     header h1 {
@@ -45,6 +45,9 @@
     .meta {
       font-size: 13px;
       color: #dce4f5;
+    }
+    .header-title .meta {        /* ← 이 3줄을 새로 추가 */
+      margin-top: 4px;
     }
     main {
       max-width: 1200px;
@@ -353,7 +356,10 @@
 <body>
   <header>
     <div class="header-inner">
-      <h1>부동산 뉴스 아카이브</h1>
+      <div class="header-title">
+        <h1>부동산 아카이브</h1>
+        <div class="meta">한국신용평가 남운우, Woonwoo.nam@kisrating.com</div>
+      </div>
       <div class="meta" id="lastUpdated"></div>
     </div>
   </header>
@@ -384,14 +390,14 @@
           </div>
           <div class="btn-group">
             <button type="button" class="btn" id="resetBtn">초기화</button>
-            <button type="button" class="btn btn-primary" id="downloadBtn">검색 결과 다운로드 (CSV)</button>
+            <button type="button" class="btn btn-primary" id="downloadBtn">검색 결과 다운로드 (Excel)</button>
           </div>
         </div>
       </section>
 
       <div class="toolbar">
         <div id="resultCount">총 0건</div>
-        <div>날짜 헤더를 클릭해 최신순/오래된순 정렬 가능</div>
+        <div>날짜 헤더를 클릭해 최신순/오래된순 정렬 가능(PC버전)</div>
       </div>
 
       <div class="table-wrap">
